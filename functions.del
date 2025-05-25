@@ -87,3 +87,17 @@ void DebugInfo(in Player p)
         $"SPD: {SpeedOf(p)}, HSPD: {HorizontalSpeedOf(p)}, VSPD: {VerticalSpeedOf(p)}",
         null, Location.Right, 0.8);
 }
+
+void ThrowError(in String error)
+{ 
+    LogToInspector($"{error}");
+    SmallMessage(player, $"{error}");
+
+    PlayEffect(player, PlayEffect.DebuffImpactSound, Color.White, player, 999999);
+    PlayEffect(player, PlayEffect.DebuffImpactSound, Color.White, player, 999999);
+    PlayEffect(player, PlayEffect.DebuffImpactSound, Color.White, player, 999999);
+    PlayEffect(player, PlayEffect.DebuffImpactSound, Color.White, player, 999999);
+    PlayEffect(player, PlayEffect.DebuffImpactSound, Color.White, player, 999999);
+    // stack the sound effect to get around the volume clamp so its more noticeable
+    // i dont want to use a wait loop so it wont interrupt logic outside of the throw
+}
