@@ -4,8 +4,8 @@ import "main.del";
 Number          Pi:                                                                                           3.14159265358979323846;
 Number          E:                                                                                            2.71828182845904523536;
 Number          NormalizedRange(Number value, Number min, Number max):                                        (value - min) / (max - min); // convert a non 0-1 ranged value to 0-1
-Number          Deg2Rad(Number deg = 360):                                                                    (3.1415926535 * 2) / deg;
-Number          Rad2Deg(Number rad = 360):                                                                    rad / (3.1415926535 * 2);
+Number          Deg2Rad(Number deg = 1):                                                                      deg * Pi / 180;
+Number          Rad2Deg(Number rad = 1):                                                                      rad * 180 / Pi;
 Number          Quotient(Number n, Number d):                                                                 Floor(n / d);
 Number          Exp(Number x):                                                                                E^x;
 Number          LogBase(Number base, Number x):                                                               ((x^(0.0001) - 1) / (base^(0.0001) - 1));

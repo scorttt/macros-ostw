@@ -17,7 +17,7 @@ void SubtractOverTime(ref Number value, in Number duration, in Number min, in Nu
     value = Clamp(value + (min - max) / duration * tickDur, min, max); 
 }
 
-void StopAllMomentum(Player p = player)
+void StopAllMomentum(in Player p = player)
 {
     ApplyImpulse(p, Up(),       0.0001);
     ApplyImpulse(p, Left(),     0.0001);
@@ -41,7 +41,7 @@ String IntToHex(Number input)
     return output;
 }
 
-Number HexToInt(String input) // shamelessly stolen
+Number HexToInt(in String input) // shamelessly stolen
 {
     String hexChars = "0123456789ABCDEF";
     Number output;
