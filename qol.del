@@ -40,6 +40,7 @@ Number          SinRad(Number angle):                                           
 Number          Abs(Number n):                                                                       AbsoluteValue(n);
 Number          Sqrt(Number n):                                                                      SquareRoot(n);
 Number          Mag(Vector v):                                                                       MagnitudeOf(v);
+Vector          FlatVector(Vector v):                                                                v * Vector(1, 0, 1);
 Number          Floor(Number float):                                                                 RoundToInteger(float, Rounding.Down);
 Number          Ceil(Number float):                                                                  RoundToInteger(float, Rounding.Up);
 Number          Near(Number float):                                                                  RoundToInteger(float, Rounding.Nearest);
