@@ -18,7 +18,7 @@ void            MinWaitIfTrue() {                                               
 Boolean         IsHero(in Hero Hero, Player p = player):                                             (HeroOf(p) == Hero) || (HeroBeingDuplicated(p) == Hero);
 Boolean         IsMap(in Map Map):                                                                   CurrentMap() == Map;
 Boolean         IsHostSpectating():                                                                  !All().Contains(host);
-Boolean         IsVector(Any v):                                                                     (v - v != null); // true for vectors, false for numbers
+Boolean         IsVector(Any v):                                                                     DoNotOptimize(v - v) != null; // true for vectors and players
 Boolean         EventWasWorkshop():                                                                  EventAbility() == null; // true for any workshop damage (CreateProjectile(), Damage(), Kill(), etc)
 Any             Curr():                                                                              ArrayElement();
 Any             Update(Any v):                                                                       UpdateEveryFrame(v);
