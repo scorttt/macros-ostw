@@ -45,3 +45,4 @@ Number          Floor(Number float):                                            
 Number          Ceil(Number float):                                                                  RoundToInteger(float, Rounding.Up);
 Number          Near(Number float):                                                                  RoundToInteger(float, Rounding.Nearest);
 Number | Vector Lerp(Number | Vector v1, Number | Vector v2, Number fraction):                       LinearInterpolate(v1, v2, fraction);
+Player          ClosestToReticle(Player[] players = AllLiving(), Player p = player):                 SortedArray(RemoveFromArray(players, p), AngleBetweenVectors(Facing(p), PosOf(Curr()) + Up() - EyePos(p))).First;

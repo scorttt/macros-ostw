@@ -2,16 +2,15 @@ import "main.del";
 
 // misc functions that doesnt fit into any specific category
 
-Number          PingPong(Number speed, Number | Vector max = 1.0):                                           (Near(max / 2) + 1) + (Near(max / 2)) * CosDeg(Time() * speed);
-Number          Oscillate(Number speed, Number | Vector min = 0, Number | Vector max = 1.0):                 (min + Near((max - min) / 2) + 1) + Near((max - min) / 2) * CosDeg(Time() * speed); // like ping pong, but with a min value. PingPong written out so a constant min folds into its constant
+Number          PingPong(Number speed, Number | Vector max = 1.0):                                           max / 2 + max / 2 * CosDeg(Time() * speed);
+Number          Oscillate(Number speed, Number | Vector min = 0, Number | Vector max = 1.0):                 (min + max) / 2 + (max - min) / 2 * CosDeg(Time() * speed); // like ping pong, but with a min value
 
 // alternative ChaseVariableOverTime() as a workaround for not being able to chase index variables
 void AddOverTime(ref Number value, in Number duration, in Number min, in Number max, in Number tickDur) 
 {
-    value = Clamp(value + (min + max) / duration * tickDur, min, max);
+    value = Clamp(value + (max - min) / duration * tickDur, min, max);
 }
 
-// there is definitely a better way to do this. good thing i dont care
 void SubtractOverTime(ref Number value, in Number duration, in Number min, in Number max, in Number tickDur) 
 {
     value = Clamp(value + (min - max) / duration * tickDur, min, max); 
@@ -27,15 +26,15 @@ void StopAllMomentum(in Player p = player)
     ApplyImpulse(p, Backward(), 0.0001);
 }
 
-String IntToHex(Number input)
+String IntToHex(in Number input, in Number digits = 1) // digits is the minimum length of the output, pads with leading zeros if the result isnt at least digits value 
 {
-    String output = "";
-    String hexChars = "0123456789ABCDEF";
+    String output! = "";
+    Number n! = input;
 
-    while (input > 0)
+    while (n > 0 || StringLength(output) < digits)
     {
-        output = hexChars.Slice(input % 16, 1) + output;
-        input = Floor(input / 16);
+        output = CharInString("0123456789ABCDEF", n % 16) + output;
+        n = Floor(n / 16);
     }
 
     return output;
@@ -43,11 +42,11 @@ String IntToHex(Number input)
 
 Number HexToInt(in String input) // shamelessly stolen
 {
-    String hexChars = "0123456789ABCDEF";
+    String hexChars = "0123456789ABCDEF0123456789abcdef";
     Number output;
 
     for (Number i = 0; i < input.Length; i++)
-        output += IndexOfStringChar(hexChars, CharInString(input, StringLength(input) - i - 1)) * 16 ^i;
+        output += (IndexOfStringChar(hexChars, CharInString(input, StringLength(input) - i - 1)) % 16) * 16 ^i;
 
     return output;
 }
@@ -88,18 +87,49 @@ void DebugInfo(in Player p)
         null, Location.Right, 0.8);
 }
 
-void ThrowError(in String error)
-{ 
-    LogToInspector($"{error}");
-    SmallMessage(player, $"{error}");
+void ThrowError(in String error, in Player | Player[] p = player)
+{
+    LogToInspector(error);
+    SmallMessage(p, error);
 
-    PlayEffect(player, PlayEffect.DebuffImpactSound, Color.White, player, 999999);
-    PlayEffect(player, PlayEffect.DebuffImpactSound, Color.White, player, 999999);
-    PlayEffect(player, PlayEffect.DebuffImpactSound, Color.White, player, 999999);
-    PlayEffect(player, PlayEffect.DebuffImpactSound, Color.White, player, 999999);
-    PlayEffect(player, PlayEffect.DebuffImpactSound, Color.White, player, 999999);
+    PlayEffect(p, PlayEffect.DebuffImpactSound, Color.White, p, 999999);
+    PlayEffect(p, PlayEffect.DebuffImpactSound, Color.White, p, 999999);
+    PlayEffect(p, PlayEffect.DebuffImpactSound, Color.White, p, 999999);
+    PlayEffect(p, PlayEffect.DebuffImpactSound, Color.White, p, 999999);
+    PlayEffect(p, PlayEffect.DebuffImpactSound, Color.White, p, 999999);
     // stack the sound effect to get around the volume clamp so its more noticeable
     // i dont want to use a wait loop so it wont interrupt logic outside of the throw
 
     Abort();
+}
+
+void DestroyBot(in Player bot)
+{
+    DestroyDummyBot(TeamOf(bot), SlotOf(bot));
+}
+
+void WaitUntilSpawned(in Player p = player, in Number timeout = 99999)
+{
+    WaitUntil(HasSpawned(p) && IsAlive(p), timeout);
+}
+
+void SendToHeroSelect(in Player p = player)
+{
+    SetAllowedHeroes(p, AllowedHeroes(p) - HeroOf(p));
+    ResetHeroAvailability(p);
+}
+
+// Kill() does nothing at 0% damage received or with Unkillable. workshop has no getter for either, and both survive after death, so any previous damage recieved and Unkillable duration needs to be manually set
+void ForceKill(in Player p = player, in Player killer = null, in Number restoredDmgRecieved = 100)
+{
+    SetDamageReceived(p, 100);
+    ClearStatus(p, Status.Unkillable);
+    Kill(p, killer);
+    SetDamageReceived(p, restoredDmgRecieved);
+}
+
+void ForceKill(in Player p, in Player killer, in Number restoredDmgRecieved, in Number restoredUnkillable)
+{
+    ForceKill(p, killer, restoredDmgRecieved);
+    SetStatus(p, null, Status.Unkillable, restoredUnkillable);
 }
